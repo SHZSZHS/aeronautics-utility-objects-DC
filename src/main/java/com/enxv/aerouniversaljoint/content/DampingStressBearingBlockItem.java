@@ -1,6 +1,7 @@
 package com.enxv.aerouniversaljoint.content;
 
 import java.util.List;
+import net.minecraft.world.level.Level;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
@@ -14,7 +15,7 @@ public class DampingStressBearingBlockItem extends BlockItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+    public void appendHoverText(ItemStack stack, Level context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
 
         tooltipComponents.add(Component.translatable("tooltip.aeronautics_utility_objects.damping_bearing_hint").withStyle(ChatFormatting.GRAY));

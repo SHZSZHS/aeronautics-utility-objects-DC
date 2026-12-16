@@ -39,7 +39,7 @@ public abstract class SwivelBearingPlateBlockEntityMixin implements SwivelBearin
     }
 
     @Redirect(
-            method = "remove",
+            remap = false, method = "remove",
             at = @At(
                     value = "INVOKE",
                     target = "Ldev/simulated_team/simulated/content/blocks/swivel_bearing/link_block/SwivelBearingPlateBlockEntity;destroyBearing()V"))
@@ -59,7 +59,7 @@ public abstract class SwivelBearingPlateBlockEntityMixin implements SwivelBearin
         bearing.onLinkedPlateRemovedUnexpectedly();
     }
 
-    @Inject(method = "propagateRotationTo", at = @At("HEAD"), cancellable = true)
+    @Inject(remap = false, method = "propagateRotationTo", at = @At("HEAD"), cancellable = true)
     private void aeronautics$disconnectPlateFromCustomBearing(KineticBlockEntity target, BlockState stateFrom, BlockState stateTo,
                                                               BlockPos diff, boolean connectedViaAxes, boolean connectedViaCogs,
                                                               CallbackInfoReturnable<Float> cir) {
@@ -70,7 +70,7 @@ public abstract class SwivelBearingPlateBlockEntityMixin implements SwivelBearin
         }
     }
 
-    @Inject(method = "isCustomConnection", at = @At("HEAD"), cancellable = true)
+    @Inject(remap = false, method = "isCustomConnection", at = @At("HEAD"), cancellable = true)
     private void aeronautics$disableCustomKineticConnection(KineticBlockEntity other, BlockState state, BlockState otherState,
                                                             CallbackInfoReturnable<Boolean> cir) {
         Level level = ((SwivelBearingPlateBlockEntity) (Object) this).getLevel();
@@ -80,7 +80,7 @@ public abstract class SwivelBearingPlateBlockEntityMixin implements SwivelBearin
         }
     }
 
-    @Inject(method = "addPropagationLocations", at = @At("RETURN"), cancellable = true)
+    @Inject(remap = false, method = "addPropagationLocations", at = @At("RETURN"), cancellable = true)
     private void aeronautics$removeParentFromPropagation(IRotate block, BlockState state, List<BlockPos> neighbours,
                                                          CallbackInfoReturnable<List<BlockPos>> cir) {
         if (this.parent != null && this.aeronautics$isCustomBearingParent()) {
@@ -95,7 +95,7 @@ public abstract class SwivelBearingPlateBlockEntityMixin implements SwivelBearin
         }
     }
 
-    @Inject(method = "sable$physicsTick", at = @At("TAIL"))
+    @Inject(remap = false, method = "sable$physicsTick", at = @At("TAIL"))
     private void aeronautics$applyCustomBearingResistance(ServerSubLevel subLevel, RigidBodyHandle handle, double timeStep,
                                                           CallbackInfo ci) {
         Level level = ((SwivelBearingPlateBlockEntity) (Object) this).getLevel();

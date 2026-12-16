@@ -6,12 +6,11 @@ import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.equipment.wrench.WrenchItem;
 import com.simibubi.create.foundation.block.IBE;
 import dev.ryanhcode.sable.api.block.BlockSubLevelAssemblyListener;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -30,17 +29,11 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class HydraulicConnectionHeadBlock extends DirectionalBlock implements IBE<HydraulicConnectionHeadBlockEntity>, BlockSubLevelAssemblyListener, IWrenchable {
-    private static final MapCodec<HydraulicConnectionHeadBlock> CODEC = simpleCodec(HydraulicConnectionHeadBlock::new);
     private static final VoxelShape[] BRASS_SHAPES = DirectionalConnectionShapes.makeShapes(0.0D, 10.75D, 0.5D, 5.75D, 0.0D, 2.25D);
 
     public HydraulicConnectionHeadBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.UP));
-    }
-
-    @Override
-    protected MapCodec<HydraulicConnectionHeadBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -69,22 +62,25 @@ public class HydraulicConnectionHeadBlock extends DirectionalBlock implements IB
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack heldItem, BlockState state, Level level, BlockPos pos,
-                                              Player player, InteractionHand hand, BlockHitResult hitResult) {
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+        ItemStack heldItem = player.getItemInHand(hand);
+        if (heldItem.isEmpty()) {
+            return this.useEmptyHand(state, level, pos, player, hitResult);
+        }
         // Let Create's wrench handle wrench interactions before opening the menu.
         if (heldItem.getItem() instanceof WrenchItem) {
-            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.SUCCESS;
         }
 
         if (!(heldItem.getItem() instanceof HydraulicRodItem)) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         }
 
-        return onBlockEntityUseItemOn(level, pos, be -> be.handleHeldHydraulicRodItem(player, hand));
+        HydraulicConnectionHeadBlockEntity blockEntity = getBlockEntity(level, pos);
+        return blockEntity == null ? InteractionResult.PASS : blockEntity.handleHeldHydraulicRodItem(player, hand);
     }
 
-    @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        private InteractionResult useEmptyHand(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         HydraulicConnectionHeadBlockEntity blockEntity = getBlockEntity(level, pos);
         if (blockEntity == null) {
             return InteractionResult.PASS;

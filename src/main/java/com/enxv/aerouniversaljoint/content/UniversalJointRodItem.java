@@ -42,7 +42,7 @@ public class UniversalJointRodItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+    public void appendHoverText(ItemStack stack, Level context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
 
         tooltipComponents.add(Component.translatable("tooltip.aeronautics_utility_objects.rod_hint").withStyle(ChatFormatting.GRAY));

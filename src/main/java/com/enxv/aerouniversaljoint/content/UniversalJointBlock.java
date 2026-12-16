@@ -13,7 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -72,10 +72,13 @@ public class UniversalJointBlock extends DirectionalKineticBlock implements IBE<
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack heldItem, BlockState state, Level level, BlockPos pos,
-                                              Player player, InteractionHand hand, BlockHitResult hitResult) {
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+        ItemStack heldItem = player.getItemInHand(hand);
+        if (heldItem.isEmpty()) {
+            return this.useEmptyHand(state, level, pos, player, hitResult);
+        }
         if (!(heldItem.getItem() instanceof UniversalJointRodItem rodItem)) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         }
 
         if (level.isClientSide) {
@@ -96,11 +99,11 @@ public class UniversalJointBlock extends DirectionalKineticBlock implements IBE<
             }
         }
 
-        return onBlockEntityUseItemOn(level, pos, be -> be.handleHeldRodItem(player, hand, rodItem.isBrass()));
+        UniversalJointBlockEntity blockEntity = getBlockEntity(level, pos);
+        return blockEntity == null ? InteractionResult.PASS : blockEntity.handleHeldRodItem(player, hand, rodItem.isBrass());
     }
 
-    @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        private InteractionResult useEmptyHand(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         UniversalJointBlockEntity blockEntity = getBlockEntity(level, pos);
         if (blockEntity == null || !blockEntity.hasLink()) {
             return InteractionResult.PASS;
@@ -120,7 +123,14 @@ public class UniversalJointBlock extends DirectionalKineticBlock implements IBE<
             return InteractionResult.SUCCESS;
         }
 
-        player.openMenu(blockEntity, pos);
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            // IForgeMenuType always uses the buffer constructor on the client; openMenu() would pass a null buffer.
+            net.minecraftforge.network.NetworkHooks.openScreen(serverPlayer,
+                    new net.minecraft.world.SimpleMenuProvider(
+                            (containerId, inventory, ignored) -> new UniversalJointMenu(containerId, inventory, blockEntity),
+                            blockEntity.getDisplayName()),
+                    buffer -> buffer.writeBlockPos(pos));
+        }
         return InteractionResult.SUCCESS;
     }
 

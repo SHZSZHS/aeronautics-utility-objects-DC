@@ -9,8 +9,7 @@ public final class AeroUniversalJointPonderScenes {
     }
 
     public static void register(PonderSceneRegistrationHelper<ResourceLocation> helper) {
-        ResourceLocation simulatedContraptions = ResourceLocation.fromNamespaceAndPath("simulated",
-                "physics_assembler/simulated_contraptions");
+        ResourceLocation simulatedContraptions = new ResourceLocation("simulated", "physics_assembler/simulated_contraptions");
 
         helper.forComponents(
                         ModItems.HYDRAULIC_ROD.getId(),

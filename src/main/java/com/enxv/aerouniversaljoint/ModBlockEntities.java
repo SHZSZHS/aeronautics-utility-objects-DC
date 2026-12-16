@@ -6,15 +6,15 @@ import com.enxv.aerouniversaljoint.content.HydraulicRegulatorBlockEntity;
 import com.enxv.aerouniversaljoint.content.UniversalJointBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 
 public final class ModBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, AeroUniversalJointMod.MOD_ID);
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<UniversalJointBlockEntity>> UNIVERSAL_JOINT =
+    public static final RegistryObject<BlockEntityType<UniversalJointBlockEntity>> UNIVERSAL_JOINT =
             BLOCK_ENTITIES.register(
                     "universal_joint",
                     () -> BlockEntityType.Builder.of(
@@ -22,14 +22,14 @@ public final class ModBlockEntities {
                             ModBlocks.UNIVERSAL_JOINT.get(),
                             ModBlocks.BRASS_UNIVERSAL_JOINT.get()).build(null));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DampingStressBearingBlockEntity>> DAMPING_STRESS_BEARING =
+    public static final RegistryObject<BlockEntityType<DampingStressBearingBlockEntity>> DAMPING_STRESS_BEARING =
             BLOCK_ENTITIES.register(
                     "damping_stress_bearing",
                     () -> BlockEntityType.Builder.of(
                             DampingStressBearingBlockEntity::new,
                             ModBlocks.DAMPING_STRESS_BEARING.get()).build(null));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HydraulicConnectionHeadBlockEntity>> HYDRAULIC_CONNECTION_HEAD =
+    public static final RegistryObject<BlockEntityType<HydraulicConnectionHeadBlockEntity>> HYDRAULIC_CONNECTION_HEAD =
             BLOCK_ENTITIES.register(
                     "hydraulic_connection_head",
                     () -> BlockEntityType.Builder.of(
@@ -38,7 +38,7 @@ public final class ModBlockEntities {
                             ModBlocks.HYDRAULIC_HINGE_HEAD.get(),
                             ModBlocks.BRASS_HYDRAULIC_HINGE_HEAD.get()).build(null));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HydraulicRegulatorBlockEntity>> HYDRAULIC_REGULATOR =
+    public static final RegistryObject<BlockEntityType<HydraulicRegulatorBlockEntity>> HYDRAULIC_REGULATOR =
             BLOCK_ENTITIES.register(
                     "hydraulic_regulator",
                     () -> BlockEntityType.Builder.of(

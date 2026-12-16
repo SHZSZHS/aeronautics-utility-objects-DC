@@ -1,5 +1,6 @@
 package com.enxv.aerouniversaljoint.client;
 
+import com.enxv.aerouniversaljoint.network.AeroUniversalJointNetwork;
 import com.enxv.aerouniversaljoint.content.HydraulicConnectionHeadBlockEntity;
 import com.enxv.aerouniversaljoint.content.HydraulicConnectionHeadMenu;
 import com.enxv.aerouniversaljoint.network.SetHydraulicSettingsPayload;
@@ -14,7 +15,6 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
-import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -92,7 +92,7 @@ public class HydraulicConnectionHeadScreen extends AbstractContainerScreen<Hydra
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        this.renderBackground(guiGraphics);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.renderTooltip(guiGraphics, mouseX, mouseY);
         this.renderSettingTooltip(guiGraphics, mouseX, mouseY);
@@ -172,7 +172,7 @@ public class HydraulicConnectionHeadScreen extends AbstractContainerScreen<Hydra
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
         if (this.brassHingeHead && (this.getHingeSliderRow(mouseX, mouseY) >= 0)) {
             this.draggingRow = this.getHingeSliderRow(mouseX, mouseY);
             int delta = scrollY > 0 ? 5 : -5;
@@ -192,7 +192,7 @@ public class HydraulicConnectionHeadScreen extends AbstractContainerScreen<Hydra
             this.applySliderValue(row, this.getRowValue(row) + (scrollY > 0 ? step : -step));
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.mouseScrolled(mouseX, mouseY, scrollY);
     }
 
     private void readMenuValues() {
@@ -217,7 +217,7 @@ public class HydraulicConnectionHeadScreen extends AbstractContainerScreen<Hydra
         this.stretchResistance = min;
         this.returnForce = max;
         this.syncGraceTicks = 10;
-        PacketDistributor.sendToServer(new SetHydraulicHingeLimitsPayload(this.menu.getBlockPos(), min, max));
+        AeroUniversalJointNetwork.sendToServer(new SetHydraulicHingeLimitsPayload(this.menu.getBlockPos(), min, max));
     }
 
     private int getHingeEndpointForMouse(double mouseX) {
@@ -323,17 +323,17 @@ public class HydraulicConnectionHeadScreen extends AbstractContainerScreen<Hydra
     private void sendSettings() {
         this.syncGraceTicks = 10;
         if (this.brassHingeHead) {
-            PacketDistributor.sendToServer(new SetHydraulicHingeLimitsPayload(this.menu.getBlockPos(),
+            AeroUniversalJointNetwork.sendToServer(new SetHydraulicHingeLimitsPayload(this.menu.getBlockPos(),
                     this.stretchResistance, this.returnForce));
             return;
         }
         if (this.giantHydraulicLink) {
-            PacketDistributor.sendToServer(new SetGiantHydraulicSettingsPayload(
+            AeroUniversalJointNetwork.sendToServer(new SetGiantHydraulicSettingsPayload(
                     this.menu.getBlockPos(), this.stretchResistance, this.freeMode, this.expectedLengthTenths,
                     this.returnForce, this.redstoneMinLengthTenths, this.redstoneMaxLengthTenths));
             return;
         }
-        PacketDistributor.sendToServer(new SetHydraulicSettingsPayload(
+        AeroUniversalJointNetwork.sendToServer(new SetHydraulicSettingsPayload(
                 this.menu.getBlockPos(),
                 this.stretchResistance,
                 this.freeMode,

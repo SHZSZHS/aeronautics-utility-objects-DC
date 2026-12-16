@@ -30,7 +30,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
 import org.jetbrains.annotations.Nullable;
 
 public final class ConnectionPreviewRenderer {
@@ -59,7 +59,7 @@ public final class ConnectionPreviewRenderer {
         }
 
         ItemStack held = player.getMainHandItem();
-        float partialTicks = event.getPartialTick().getGameTimeDeltaPartialTick(true);
+        float partialTicks = event.getPartialTick();
         if (held.getItem() instanceof UniversalJointRodItem rodItem) {
             PendingRodSelections.readClientPending(player).ifPresent(selection ->
                     renderUniversalPreview(level, event, selection.selection(), hit, rodItem.isBrass(), partialTicks));

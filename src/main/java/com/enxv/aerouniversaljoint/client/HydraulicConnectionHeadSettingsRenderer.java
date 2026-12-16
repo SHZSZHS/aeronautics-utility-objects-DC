@@ -24,7 +24,7 @@ public final class HydraulicConnectionHeadSettingsRenderer {
     private static final int LABEL_X = 14;
     private static final int BAR_HEIGHT = 8;
     private static final int CURSOR_WIDTH = 14;
-    private static final ResourceLocation MODE_FONT = ResourceLocation.fromNamespaceAndPath("minecraft", "uniform");
+    private static final ResourceLocation MODE_FONT = new ResourceLocation("minecraft", "uniform");
 
     private HydraulicConnectionHeadSettingsRenderer() {
     }

@@ -1,7 +1,6 @@
 package com.enxv.aerouniversaljoint.content;
 
 import com.enxv.aerouniversaljoint.ModBlockEntities;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
@@ -15,18 +14,12 @@ import net.minecraft.world.phys.Vec3;
 
 public class HydraulicHingeHeadBlock extends HydraulicConnectionHeadBlock {
     public static final EnumProperty<Direction.Axis> HINGE_AXIS = EnumProperty.create("hinge_axis", Direction.Axis.class);
-    private static final MapCodec<HydraulicConnectionHeadBlock> CODEC = simpleCodec(HydraulicHingeHeadBlock::new);
 
     public HydraulicHingeHeadBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.defaultBlockState()
                 .setValue(FACING, Direction.UP)
                 .setValue(HINGE_AXIS, Direction.Axis.X));
-    }
-
-    @Override
-    protected MapCodec<HydraulicConnectionHeadBlock> codec() {
-        return CODEC;
     }
 
     @Override

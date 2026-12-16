@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec;
 
 public final class AeroUniversalJointConfig {
     private static final Pattern BLOCK_ID_PATTERN = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
@@ -69,10 +69,10 @@ public final class AeroUniversalJointConfig {
     private static volatile Set<Block> cachedBlacklistBlocks = Set.of();
 
     public static final Server SERVER;
-    public static final ModConfigSpec SERVER_SPEC;
+    public static final ForgeConfigSpec SERVER_SPEC;
 
     static {
-        var pair = new ModConfigSpec.Builder().configure(Server::new);
+        var pair = new ForgeConfigSpec.Builder().configure(Server::new);
         SERVER = pair.getLeft();
         SERVER_SPEC = pair.getRight();
     }
@@ -311,7 +311,7 @@ public final class AeroUniversalJointConfig {
         return getDouble(SERVER.brassJointEndpointPullMultiplier, DEFAULT_BRASS_JOINT_ENDPOINT_PULL_MULTIPLIER);
     }
 
-    private static int getInt(ModConfigSpec.IntValue value, int fallback) {
+    private static int getInt(ForgeConfigSpec.IntValue value, int fallback) {
         try {
             return value.get();
         } catch (IllegalStateException | NullPointerException ignored) {
@@ -319,7 +319,7 @@ public final class AeroUniversalJointConfig {
         }
     }
 
-    private static double getDouble(ModConfigSpec.DoubleValue value, double fallback) {
+    private static double getDouble(ForgeConfigSpec.DoubleValue value, double fallback) {
         try {
             return value.get();
         } catch (IllegalStateException | NullPointerException ignored) {
@@ -327,7 +327,7 @@ public final class AeroUniversalJointConfig {
         }
     }
 
-    private static double getFiniteDouble(ModConfigSpec.DoubleValue value, double fallback) {
+    private static double getFiniteDouble(ForgeConfigSpec.DoubleValue value, double fallback) {
         double result = getDouble(value, fallback);
         return Double.isFinite(result) ? result : fallback;
     }
@@ -370,53 +370,53 @@ public final class AeroUniversalJointConfig {
     }
 
     public static final class Server {
-        final ModConfigSpec.IntValue dampingMaxResistance;
-        final ModConfigSpec.IntValue dampingDefaultResistance;
-        final ModConfigSpec.DoubleValue dampingRatedOutputSpeedRpm;
-        final ModConfigSpec.DoubleValue dampingMaxFullSpeedStressOutput;
-        final ModConfigSpec.DoubleValue dampingSuppressedStressOutput;
-        final ModConfigSpec.DoubleValue dampingResistanceTorquePerUnit;
-        final ModConfigSpec.DoubleValue dampingSpeedDampingBaseRpm;
-        final ModConfigSpec.ConfigValue<List<? extends String>> stressOutputBlacklist;
-        final ModConfigSpec.DoubleValue hydraulicRodMinLinkLength;
-        final ModConfigSpec.DoubleValue hydraulicRodMaxLinkLength;
-        final ModConfigSpec.DoubleValue hydraulicRodBreakLinkLength;
-        final ModConfigSpec.DoubleValue hydraulicRodStrainLinkLength;
-        final ModConfigSpec.IntValue hydraulicRodMaxStretchResistance;
-        final ModConfigSpec.IntValue hydraulicRodDefaultStretchResistance;
-        final ModConfigSpec.IntValue hydraulicRodMaxReturnForce;
-        final ModConfigSpec.IntValue hydraulicRodDefaultReturnForce;
-        final ModConfigSpec.DoubleValue hydraulicRodLengthLimitStiffness;
-        final ModConfigSpec.DoubleValue hydraulicRodLengthLimitCurve;
-        final ModConfigSpec.DoubleValue hydraulicRodStretchDampingPerUnit;
-        final ModConfigSpec.DoubleValue hydraulicRodStretchMaxForcePerUnit;
-        final ModConfigSpec.DoubleValue hydraulicRodReturnForcePerUnit;
-        final ModConfigSpec.DoubleValue hydraulicRodReturnForceCurve;
-        final ModConfigSpec.DoubleValue hydraulicRodExpectedLengthApproachRate;
-        final ModConfigSpec.DoubleValue hydraulicRodReturnForceApproachRate;
-        final ModConfigSpec.DoubleValue hydraulicRodMaxLengthLimitImpulse;
-        final ModConfigSpec.DoubleValue hydraulicRodMaxExpectedReturnImpulse;
-        final ModConfigSpec.DoubleValue hydraulicRodMaxCombinedLengthControlImpulse;
-        final ModConfigSpec.DoubleValue regulatorStressImpact;
-        final ModConfigSpec.DoubleValue regulatorMinTransitionSpeed;
-        final ModConfigSpec.DoubleValue regulatorMaxTransitionSpeed;
-        final ModConfigSpec.DoubleValue regulatorMinTransitionMultiplier;
-        final ModConfigSpec.DoubleValue regulatorMaxTransitionMultiplier;
-        final ModConfigSpec.DoubleValue andesiteJointLinkRange;
-        final ModConfigSpec.DoubleValue andesiteJointSoftRange;
-        final ModConfigSpec.DoubleValue andesiteJointDisconnectRange;
-        final ModConfigSpec.DoubleValue andesiteJointPullStiffness;
-        final ModConfigSpec.DoubleValue andesiteJointPullDamping;
-        final ModConfigSpec.DoubleValue brassJointLinkRange;
-        final ModConfigSpec.DoubleValue brassJointSoftRange;
-        final ModConfigSpec.DoubleValue brassJointDisconnectRange;
-        final ModConfigSpec.DoubleValue brassJointPullStiffness;
-        final ModConfigSpec.DoubleValue brassJointPullCurve;
-        final ModConfigSpec.DoubleValue brassJointPullDamping;
-        final ModConfigSpec.DoubleValue brassJointPullDampingGain;
-        final ModConfigSpec.DoubleValue brassJointEndpointPullMultiplier;
+        final ForgeConfigSpec.IntValue dampingMaxResistance;
+        final ForgeConfigSpec.IntValue dampingDefaultResistance;
+        final ForgeConfigSpec.DoubleValue dampingRatedOutputSpeedRpm;
+        final ForgeConfigSpec.DoubleValue dampingMaxFullSpeedStressOutput;
+        final ForgeConfigSpec.DoubleValue dampingSuppressedStressOutput;
+        final ForgeConfigSpec.DoubleValue dampingResistanceTorquePerUnit;
+        final ForgeConfigSpec.DoubleValue dampingSpeedDampingBaseRpm;
+        final ForgeConfigSpec.ConfigValue<List<? extends String>> stressOutputBlacklist;
+        final ForgeConfigSpec.DoubleValue hydraulicRodMinLinkLength;
+        final ForgeConfigSpec.DoubleValue hydraulicRodMaxLinkLength;
+        final ForgeConfigSpec.DoubleValue hydraulicRodBreakLinkLength;
+        final ForgeConfigSpec.DoubleValue hydraulicRodStrainLinkLength;
+        final ForgeConfigSpec.IntValue hydraulicRodMaxStretchResistance;
+        final ForgeConfigSpec.IntValue hydraulicRodDefaultStretchResistance;
+        final ForgeConfigSpec.IntValue hydraulicRodMaxReturnForce;
+        final ForgeConfigSpec.IntValue hydraulicRodDefaultReturnForce;
+        final ForgeConfigSpec.DoubleValue hydraulicRodLengthLimitStiffness;
+        final ForgeConfigSpec.DoubleValue hydraulicRodLengthLimitCurve;
+        final ForgeConfigSpec.DoubleValue hydraulicRodStretchDampingPerUnit;
+        final ForgeConfigSpec.DoubleValue hydraulicRodStretchMaxForcePerUnit;
+        final ForgeConfigSpec.DoubleValue hydraulicRodReturnForcePerUnit;
+        final ForgeConfigSpec.DoubleValue hydraulicRodReturnForceCurve;
+        final ForgeConfigSpec.DoubleValue hydraulicRodExpectedLengthApproachRate;
+        final ForgeConfigSpec.DoubleValue hydraulicRodReturnForceApproachRate;
+        final ForgeConfigSpec.DoubleValue hydraulicRodMaxLengthLimitImpulse;
+        final ForgeConfigSpec.DoubleValue hydraulicRodMaxExpectedReturnImpulse;
+        final ForgeConfigSpec.DoubleValue hydraulicRodMaxCombinedLengthControlImpulse;
+        final ForgeConfigSpec.DoubleValue regulatorStressImpact;
+        final ForgeConfigSpec.DoubleValue regulatorMinTransitionSpeed;
+        final ForgeConfigSpec.DoubleValue regulatorMaxTransitionSpeed;
+        final ForgeConfigSpec.DoubleValue regulatorMinTransitionMultiplier;
+        final ForgeConfigSpec.DoubleValue regulatorMaxTransitionMultiplier;
+        final ForgeConfigSpec.DoubleValue andesiteJointLinkRange;
+        final ForgeConfigSpec.DoubleValue andesiteJointSoftRange;
+        final ForgeConfigSpec.DoubleValue andesiteJointDisconnectRange;
+        final ForgeConfigSpec.DoubleValue andesiteJointPullStiffness;
+        final ForgeConfigSpec.DoubleValue andesiteJointPullDamping;
+        final ForgeConfigSpec.DoubleValue brassJointLinkRange;
+        final ForgeConfigSpec.DoubleValue brassJointSoftRange;
+        final ForgeConfigSpec.DoubleValue brassJointDisconnectRange;
+        final ForgeConfigSpec.DoubleValue brassJointPullStiffness;
+        final ForgeConfigSpec.DoubleValue brassJointPullCurve;
+        final ForgeConfigSpec.DoubleValue brassJointPullDamping;
+        final ForgeConfigSpec.DoubleValue brassJointPullDampingGain;
+        final ForgeConfigSpec.DoubleValue brassJointEndpointPullMultiplier;
 
-        private Server(ModConfigSpec.Builder builder) {
+        private Server(ForgeConfigSpec.Builder builder) {
             builder.push("damping_stress_bearing");
             this.dampingMaxResistance = builder
                     .comment("Maximum damping resistance selectable in the bearing GUI.")
@@ -448,7 +448,6 @@ public final class AeroUniversalJointConfig {
                     .defineListAllowEmpty(
                             "stress_output_blacklist",
                             () -> REQUIRED_STRESS_OUTPUT_BLACKLIST,
-                            () -> "minecraft:stone",
                             AeroUniversalJointConfig::isValidBlockId);
             builder.pop();
 

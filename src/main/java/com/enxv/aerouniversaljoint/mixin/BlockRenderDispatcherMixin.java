@@ -35,7 +35,7 @@ public class BlockRenderDispatcherMixin {
     }
 
     private boolean aeronautics$shouldHide(BlockState state, BlockPos pos, BlockAndTintGetter level) {
-        if (!state.is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK)) {
+        if (!state.is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK.get())) {
             return false;
         }
 

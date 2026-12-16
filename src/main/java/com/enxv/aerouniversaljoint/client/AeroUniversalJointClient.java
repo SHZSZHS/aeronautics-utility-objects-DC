@@ -8,10 +8,11 @@ import com.enxv.aerouniversaljoint.content.HydraulicConnectionHeadRenderer;
 import com.enxv.aerouniversaljoint.content.HydraulicRegulatorRenderer;
 import com.enxv.aerouniversaljoint.content.UniversalJointRenderer;
 import net.createmod.ponder.foundation.PonderIndex;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 public final class AeroUniversalJointClient {
     private AeroUniversalJointClient() {
@@ -21,11 +22,11 @@ public final class AeroUniversalJointClient {
         PonderIndex.addPlugin(new AeroUniversalJointPonderPlugin());
         AeroUniversalJointPartials.init();
         modBus.addListener(AeroUniversalJointClient::registerRenderers);
-        modBus.addListener(AeroUniversalJointClient::registerScreens);
-        NeoForge.EVENT_BUS.addListener(ConnectionPreviewRenderer::render);
-        NeoForge.EVENT_BUS.addListener(HydraulicRodTargeting::render);
-        NeoForge.EVENT_BUS.addListener(HydraulicRodTargeting::onInteraction);
-        NeoForge.EVENT_BUS.addListener(HydraulicRodTargeting::onClientTick);
+        modBus.addListener(AeroUniversalJointClient::clientSetup);
+        MinecraftForge.EVENT_BUS.addListener(ConnectionPreviewRenderer::render);
+        MinecraftForge.EVENT_BUS.addListener(HydraulicRodTargeting::render);
+        MinecraftForge.EVENT_BUS.addListener(HydraulicRodTargeting::onInteraction);
+        MinecraftForge.EVENT_BUS.addListener(HydraulicRodTargeting::onClientTick);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -35,10 +36,12 @@ public final class AeroUniversalJointClient {
         event.registerBlockEntityRenderer(ModBlockEntities.HYDRAULIC_REGULATOR.get(), HydraulicRegulatorRenderer::new);
     }
 
-    private static void registerScreens(RegisterMenuScreensEvent event) {
-        event.register(ModMenuTypes.DAMPING_STRESS_BEARING.get(), DampingStressBearingScreen::new);
-        event.register(ModMenuTypes.UNIVERSAL_JOINT.get(), UniversalJointScreen::new);
-        event.register(ModMenuTypes.HYDRAULIC_CONNECTION_HEAD.get(), HydraulicConnectionHeadScreen::new);
+    /** 1.20.1 has no {@code RegisterMenuScreensEvent}; screens are registered during client setup. */
+    private static void clientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            MenuScreens.register(ModMenuTypes.DAMPING_STRESS_BEARING.get(), DampingStressBearingScreen::new);
+            MenuScreens.register(ModMenuTypes.UNIVERSAL_JOINT.get(), UniversalJointScreen::new);
+            MenuScreens.register(ModMenuTypes.HYDRAULIC_CONNECTION_HEAD.get(), HydraulicConnectionHeadScreen::new);
+        });
     }
-
 }

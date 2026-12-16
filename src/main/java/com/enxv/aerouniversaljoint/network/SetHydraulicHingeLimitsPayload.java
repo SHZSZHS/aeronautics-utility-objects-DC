@@ -1,38 +1,27 @@
 package com.enxv.aerouniversaljoint.network;
 
-import com.enxv.aerouniversaljoint.AeroUniversalJointMod;
 import com.enxv.aerouniversaljoint.content.HydraulicConnectionHeadBlockEntity;
 import com.enxv.aerouniversaljoint.content.HydraulicConnectionHeadMenu;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record SetHydraulicHingeLimitsPayload(BlockPos pos, int minAngle, int maxAngle) implements CustomPacketPayload {
-    public static final Type<SetHydraulicHingeLimitsPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(AeroUniversalJointMod.MOD_ID, "set_hydraulic_hinge_limits"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, SetHydraulicHingeLimitsPayload> STREAM_CODEC = StreamCodec.of(
-            SetHydraulicHingeLimitsPayload::encode, SetHydraulicHingeLimitsPayload::decode);
+public record SetHydraulicHingeLimitsPayload(BlockPos pos, int minAngle, int maxAngle) {
 
-    private static void encode(RegistryFriendlyByteBuf buffer, SetHydraulicHingeLimitsPayload payload) {
+    public static void encode(SetHydraulicHingeLimitsPayload payload, FriendlyByteBuf buffer) {
         buffer.writeBlockPos(payload.pos());
         buffer.writeVarInt(payload.minAngle());
         buffer.writeVarInt(payload.maxAngle());
     }
 
-    private static SetHydraulicHingeLimitsPayload decode(RegistryFriendlyByteBuf buffer) {
+    public static SetHydraulicHingeLimitsPayload decode(FriendlyByteBuf buffer) {
         return new SetHydraulicHingeLimitsPayload(buffer.readBlockPos(), buffer.readVarInt(), buffer.readVarInt());
     }
 
-    @Override
-    public Type<SetHydraulicHingeLimitsPayload> type() { return TYPE; }
-
-    public static void handleServer(SetHydraulicHingeLimitsPayload payload, IPayloadContext context) {
+    public static void handleServer(SetHydraulicHingeLimitsPayload payload, java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctxSupplier) {
+        final net.minecraftforge.network.NetworkEvent.Context context = ctxSupplier.get();
         context.enqueueWork(() -> {
-            Player player = context.player();
+            Player player = context.getSender();
             if (!(player.containerMenu instanceof HydraulicConnectionHeadMenu menu)
                     || menu.isRodSettingsMode() || !menu.getBlockPos().equals(payload.pos())
                     || !menu.isBrassHingeHead()) {
@@ -43,5 +32,6 @@ public record SetHydraulicHingeLimitsPayload(BlockPos pos, int minAngle, int max
                 head.setHingeAngleLimits(payload.minAngle(), payload.maxAngle());
             }
         });
+        context.setPacketHandled(true);
     }
 }

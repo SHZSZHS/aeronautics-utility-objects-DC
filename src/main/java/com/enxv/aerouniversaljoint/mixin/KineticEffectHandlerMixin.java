@@ -18,7 +18,7 @@ public class KineticEffectHandlerMixin implements KineticEffectHandlerAccess {
     @Shadow
     float overStressedEffect;
 
-    @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
+    @Inject(remap = false, method = "tick", at = @At("HEAD"), cancellable = true)
     private void aeronautics$skipWhenDetached(CallbackInfo ci) {
         if (this.kte instanceof DetachedKineticSafetyGuard && this.kte.getLevel() == null) {
             ci.cancel();

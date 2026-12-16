@@ -1,44 +1,32 @@
 package com.enxv.aerouniversaljoint.network;
 
-import com.enxv.aerouniversaljoint.AeroUniversalJointMod;
 import com.enxv.aerouniversaljoint.content.HydraulicConnectionHeadBlockEntity;
 import com.enxv.aerouniversaljoint.content.HydraulicRodInteraction;
 import com.enxv.aerouniversaljoint.util.SubLevelReferenceHelper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
-public record OpenHydraulicRodSettingsPayload(BlockPos pos, @Nullable UUID subLevelId)
-        implements CustomPacketPayload {
-    public static final Type<OpenHydraulicRodSettingsPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(AeroUniversalJointMod.MOD_ID, "open_hydraulic_rod_settings"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, OpenHydraulicRodSettingsPayload> STREAM_CODEC = StreamCodec.of(
-            OpenHydraulicRodSettingsPayload::encode, OpenHydraulicRodSettingsPayload::decode);
+public record OpenHydraulicRodSettingsPayload(BlockPos pos, @Nullable UUID subLevelId) {
 
-    private static void encode(RegistryFriendlyByteBuf buffer, OpenHydraulicRodSettingsPayload payload) {
+    public static void encode(OpenHydraulicRodSettingsPayload payload, FriendlyByteBuf buffer) {
         buffer.writeBlockPos(payload.pos());
         buffer.writeBoolean(payload.subLevelId() != null);
         if (payload.subLevelId() != null) buffer.writeUUID(payload.subLevelId());
     }
 
-    private static OpenHydraulicRodSettingsPayload decode(RegistryFriendlyByteBuf buffer) {
+    public static OpenHydraulicRodSettingsPayload decode(FriendlyByteBuf buffer) {
         return new OpenHydraulicRodSettingsPayload(buffer.readBlockPos(),
                 buffer.readBoolean() ? buffer.readUUID() : null);
     }
 
-    @Override
-    public Type<OpenHydraulicRodSettingsPayload> type() { return TYPE; }
-
-    public static void handleServer(OpenHydraulicRodSettingsPayload payload, IPayloadContext context) {
+    public static void handleServer(OpenHydraulicRodSettingsPayload payload, java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctxSupplier) {
+        final net.minecraftforge.network.NetworkEvent.Context context = ctxSupplier.get();
         context.enqueueWork(() -> {
-            Player player = context.player();
+            Player player = context.getSender();
             BlockEntity blockEntity = SubLevelReferenceHelper.resolveBlockEntityFast(player.level(), payload.pos(), payload.subLevelId());
             if (!(blockEntity instanceof HydraulicConnectionHeadBlockEntity head)
                     || !head.hasLink()) {
@@ -49,5 +37,6 @@ public record OpenHydraulicRodSettingsPayload(BlockPos pos, @Nullable UUID subLe
             }
             com.enxv.aerouniversaljoint.content.HydraulicConnectionHeadMenu.open(player, head, true);
         });
+        context.setPacketHandled(true);
     }
 }

@@ -1,5 +1,6 @@
 package com.enxv.aerouniversaljoint.client;
 
+import com.enxv.aerouniversaljoint.network.AeroUniversalJointNetwork;
 import com.enxv.aerouniversaljoint.content.DampingStressBearingBlockEntity;
 import com.enxv.aerouniversaljoint.content.DampingStressBearingMenu;
 import com.enxv.aerouniversaljoint.network.SetDampingResistancePayload;
@@ -13,7 +14,6 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 public class DampingStressBearingScreen extends AbstractContainerScreen<DampingStressBearingMenu> {
     private static final int WINDOW_WIDTH = 196;
@@ -70,7 +70,7 @@ public class DampingStressBearingScreen extends AbstractContainerScreen<DampingS
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        this.renderBackground(guiGraphics);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.renderTooltip(guiGraphics, mouseX, mouseY);
     }
@@ -117,14 +117,14 @@ public class DampingStressBearingScreen extends AbstractContainerScreen<DampingS
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
         if (this.isHoveringSlider(mouseX, mouseY)) {
             int step = Screen.hasShiftDown() ? 10 : 1;
             int direction = scrollY > 0 ? 1 : -1;
             this.applySliderValue(this.sliderValue + direction * step);
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.mouseScrolled(mouseX, mouseY, scrollY);
     }
 
     private void renderSliderRow(GuiGraphics guiGraphics, int x, int y) {
@@ -176,7 +176,7 @@ public class DampingStressBearingScreen extends AbstractContainerScreen<DampingS
 
         this.sliderValue = clamped;
         this.syncGraceTicks = 10;
-        PacketDistributor.sendToServer(new SetDampingResistancePayload(this.menu.getBlockPos(), clamped));
+        AeroUniversalJointNetwork.sendToServer(new SetDampingResistancePayload(this.menu.getBlockPos(), clamped));
     }
 
     private boolean isHoveringSlider(double mouseX, double mouseY) {

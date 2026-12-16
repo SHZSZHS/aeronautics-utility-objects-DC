@@ -2,18 +2,20 @@ package com.enxv.aerouniversaljoint;
 
 import com.enxv.aerouniversaljoint.client.AeroUniversalJointClient;
 import com.enxv.aerouniversaljoint.network.AeroUniversalJointNetwork;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.loading.FMLEnvironment;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 
 @Mod(AeroUniversalJointMod.MOD_ID)
 public final class AeroUniversalJointMod {
     public static final String MOD_ID = "aeronautics_utility_objects";
 
-    public AeroUniversalJointMod(IEventBus modBus, ModContainer modContainer) {
+    public AeroUniversalJointMod() {
+        final IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ModBlocks.register(modBus);
         ModItems.register(modBus);
         ModBlockEntities.register(modBus);
@@ -21,11 +23,10 @@ public final class AeroUniversalJointMod {
         ModCreativeTabs.register(modBus);
         AeroUniversalJointNetwork.register(modBus);
         AeroUniversalJointCommonEvents.register();
-        modContainer.registerConfig(ModConfig.Type.SERVER, AeroUniversalJointConfig.SERVER_SPEC);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, AeroUniversalJointConfig.SERVER_SPEC);
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
             AeroUniversalJointClient.init(modBus);
         }
     }
 }
-

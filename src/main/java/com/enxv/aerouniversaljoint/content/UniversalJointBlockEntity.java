@@ -7,6 +7,7 @@ import com.enxv.aerouniversaljoint.access.DetachedKineticSafetyGuard;
 import com.enxv.aerouniversaljoint.access.KineticEffectHandlerAccess;
 import com.enxv.aerouniversaljoint.access.KineticVisualEffectAccess;
 import com.enxv.aerouniversaljoint.util.SubLevelReferenceHelper;
+import com.enxv.aerouniversaljoint.util.SubLevelSyncHelper;
 import com.simibubi.create.content.kinetics.base.IRotate;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -24,12 +25,11 @@ import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -154,7 +154,7 @@ public class UniversalJointBlockEntity extends KineticBlockEntity implements Blo
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+    protected void write(CompoundTag tag, boolean clientPacket) {
         if (this.linkedPos != null) {
             tag.put(TAG_LINKED_POS, NbtUtils.writeBlockPos(this.linkedPos));
         }
@@ -176,15 +176,15 @@ public class UniversalJointBlockEntity extends KineticBlockEntity implements Blo
         if (this.linkWasStrained) {
             tag.putBoolean(TAG_LINK_STRAINED, true);
         }
-        super.write(tag, registries, clientPacket);
+        super.write(tag, clientPacket);
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+    protected void read(CompoundTag tag, boolean clientPacket) {
         BlockPos oldLinkedPos = this.linkedPos;
         UUID oldLinkedSubLevelId = this.linkedSubLevelId;
-        this.linkedPos = tag.contains(TAG_LINKED_POS, Tag.TAG_INT_ARRAY)
-                ? NbtUtils.readBlockPos(tag, TAG_LINKED_POS).orElse(null)
+        this.linkedPos = tag.contains(TAG_LINKED_POS, Tag.TAG_COMPOUND)
+                ? NbtUtils.readBlockPos(tag.getCompound(TAG_LINKED_POS))
                 : null;
         this.linkedSubLevelId = tag.hasUUID(TAG_LINKED_SUB_LEVEL) ? tag.getUUID(TAG_LINKED_SUB_LEVEL) : null;
         this.linkedRestLength = tag.contains(TAG_LINKED_REST_LENGTH, Tag.TAG_DOUBLE)
@@ -205,7 +205,7 @@ public class UniversalJointBlockEntity extends KineticBlockEntity implements Blo
         this.linkStrainEffectDelay = this.linkWasStrained || this.linkStrainEffect >= 0.0F
                 ? 0
                 : LINK_STRAIN_RECOVERY_TICKS;
-        super.read(tag, registries, clientPacket);
+        super.read(tag, clientPacket);
 
         if (!Objects.equals(oldLinkedPos, this.linkedPos) || !Objects.equals(oldLinkedSubLevelId, this.linkedSubLevelId)) {
             this.clearObservedTransmissionState();
@@ -329,20 +329,20 @@ public class UniversalJointBlockEntity extends KineticBlockEntity implements Blo
                 direction.mul(impulseMagnitude, new Vector3d()));
     }
 
-    public ItemInteractionResult handleHeldRodItem(Player player, net.minecraft.world.InteractionHand hand, boolean brassRod) {
+    public InteractionResult handleHeldRodItem(Player player, net.minecraft.world.InteractionHand hand, boolean brassRod) {
         if (this.level == null) {
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         if (this.level.isClientSide) {
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         Optional<PendingRodSelections.PendingSelection> selection = PendingRodSelections.readPending(player);
         if (player.isShiftKeyDown() && selection.isPresent()) {
             PendingRodSelections.clear(player);
             player.displayClientMessage(Component.translatable("message.aeronautics_utility_objects.selection_cleared"), true);
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         if (selection.isEmpty()) {
@@ -352,13 +352,13 @@ public class UniversalJointBlockEntity extends KineticBlockEntity implements Blo
                     this.getContainingSubLevelId());
             PendingRodSelections.write(player, newSelection, brassRod);
             player.displayClientMessage(Component.translatable("message.aeronautics_utility_objects.endpoint_selected"), true);
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         if (selection.get().brassRod() != brassRod) {
             PendingRodSelections.clear(player);
             player.displayClientMessage(Component.translatable("message.aeronautics_utility_objects.selection_cleared"), true);
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         JointBindingData.Selection storedSelection = selection.get().selection();
@@ -368,7 +368,7 @@ public class UniversalJointBlockEntity extends KineticBlockEntity implements Blo
         LinkResult result = this.linkToSelection(stored, brassRod);
         if (result.clearsSelection()) {
             PendingRodSelections.clear(player);
-            if (result.consumesRod() && !player.hasInfiniteMaterials()) {
+            if (result.consumesRod() && !player.isCreative()) {
                 ItemStack heldStack = player.getItemInHand(hand);
                 heldStack.shrink(1);
                 player.setItemInHand(hand, heldStack.isEmpty() ? ItemStack.EMPTY : heldStack);
@@ -377,7 +377,7 @@ public class UniversalJointBlockEntity extends KineticBlockEntity implements Blo
             player.containerMenu.broadcastChanges();
         }
         player.displayClientMessage(result.message(), true);
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     public LinkResult linkToSelection(JointBindingData.Selection selection, boolean brassRod) {
@@ -646,6 +646,10 @@ public class UniversalJointBlockEntity extends KineticBlockEntity implements Blo
         } else {
             this.setChanged();
             this.sendData();
+            // Sub-level blocks live in plot chunks that the vanilla block-update broadcast never reaches, so the
+            // link state has to be pushed to the players tracking the structure explicitly. Without this the server
+            // reports "link complete" while the client never sees a joint.
+            SubLevelSyncHelper.syncBlockEntity(this);
         }
     }
 

@@ -3,7 +3,7 @@ package com.enxv.aerouniversaljoint.content;
 import com.enxv.aerouniversaljoint.ModBlocks;
 import com.enxv.aerouniversaljoint.ModMenuTypes;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -18,7 +18,7 @@ public class UniversalJointMenu extends AbstractContainerMenu implements Contain
     @Nullable
     private final UniversalJointBlockEntity blockEntity;
 
-    public UniversalJointMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf extraData) {
+    public UniversalJointMenu(int containerId, Inventory inventory, FriendlyByteBuf extraData) {
         this(containerId, inventory, extraData.readBlockPos());
     }
 

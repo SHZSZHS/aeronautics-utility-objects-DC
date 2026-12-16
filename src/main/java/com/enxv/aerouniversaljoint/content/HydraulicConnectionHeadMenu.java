@@ -2,7 +2,7 @@ package com.enxv.aerouniversaljoint.content;
 
 import com.enxv.aerouniversaljoint.ModMenuTypes;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -19,7 +19,7 @@ public class HydraulicConnectionHeadMenu extends AbstractContainerMenu implement
     private final HydraulicConnectionHeadBlockEntity blockEntity;
     private final boolean rodSettingsMode;
 
-    public HydraulicConnectionHeadMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf extraData) {
+    public HydraulicConnectionHeadMenu(int containerId, Inventory inventory, FriendlyByteBuf extraData) {
         this(containerId, inventory, extraData.readBlockPos(), extraData.readBoolean());
     }
 
@@ -201,7 +201,10 @@ public class HydraulicConnectionHeadMenu extends AbstractContainerMenu implement
     }
 
     public static void open(Player player, HydraulicConnectionHeadBlockEntity head, boolean rodSettingsMode) {
-        player.openMenu(new SimpleMenuProvider(
+        if (!(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)) {
+            return;
+        }
+        net.minecraftforge.network.NetworkHooks.openScreen(serverPlayer, new SimpleMenuProvider(
                 (containerId, inventory, ignored) -> new HydraulicConnectionHeadMenu(
                         containerId, inventory, head, rodSettingsMode),
                 head.getDisplayName()), buffer -> {

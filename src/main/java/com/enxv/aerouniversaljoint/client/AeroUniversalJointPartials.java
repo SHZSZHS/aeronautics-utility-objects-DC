@@ -39,7 +39,7 @@ public final class AeroUniversalJointPartials {
     }
 
     private static PartialModel block(String path) {
-        return PartialModel.of(ResourceLocation.fromNamespaceAndPath(AeroUniversalJointMod.MOD_ID, "block/" + path));
+        return PartialModel.of(new ResourceLocation(AeroUniversalJointMod.MOD_ID, "block/" + path));
     }
 
 }

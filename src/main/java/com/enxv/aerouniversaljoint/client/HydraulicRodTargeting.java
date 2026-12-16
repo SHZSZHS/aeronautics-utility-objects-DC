@@ -1,5 +1,6 @@
 package com.enxv.aerouniversaljoint.client;
 
+import com.enxv.aerouniversaljoint.network.AeroUniversalJointNetwork;
 import com.enxv.aerouniversaljoint.content.HydraulicRodGeometry;
 import com.enxv.aerouniversaljoint.content.HydraulicRodInteraction;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
@@ -14,10 +15,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.event.TickEvent;
 
 /** Client-side hit testing for visual hydraulic rods. */
 public final class HydraulicRodTargeting {
@@ -31,7 +31,7 @@ public final class HydraulicRodTargeting {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) return;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.level == null) return;
-        HydraulicRodInteraction.Hit hovered = pick(minecraft, event.getPartialTick().getGameTimeDeltaPartialTick(true));
+        HydraulicRodInteraction.Hit hovered = pick(minecraft, event.getPartialTick());
         if (hovered == null) return;
 
         PoseStack poseStack = event.getPoseStack();
@@ -59,17 +59,20 @@ public final class HydraulicRodTargeting {
         }
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.level == null) return;
-        HydraulicRodInteraction.Hit hovered = pick(minecraft, minecraft.getTimer().getGameTimeDeltaPartialTick(true));
+        HydraulicRodInteraction.Hit hovered = pick(minecraft, minecraft.getFrameTime());
         if (hovered == null) return;
         if (attack) {
-            PacketDistributor.sendToServer(new BreakHydraulicRodPayload(hovered.pos(), hovered.subLevelId()));
+            AeroUniversalJointNetwork.sendToServer(new BreakHydraulicRodPayload(hovered.pos(), hovered.subLevelId()));
         } else {
-            PacketDistributor.sendToServer(new OpenHydraulicRodSettingsPayload(hovered.pos(), hovered.subLevelId()));
+            AeroUniversalJointNetwork.sendToServer(new OpenHydraulicRodSettingsPayload(hovered.pos(), hovered.subLevelId()));
         }
         event.setCanceled(true);
     }
 
-    public static void onClientTick(ClientTickEvent.Post event) {
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
         Minecraft minecraft = Minecraft.getInstance();
         if (!minecraft.options.keyUse.isDown()) usePressConsumed = false;
         if (!minecraft.options.keyAttack.isDown()) attackPressConsumed = false;
@@ -202,10 +205,10 @@ public final class HydraulicRodTargeting {
     private static void line(PoseStack poseStack, VertexConsumer consumer, Vec3 from, Vec3 to) {
         Vec3 normal = to.subtract(from).normalize();
         PoseStack.Pose pose = poseStack.last();
-        consumer.addVertex(pose.pose(), (float) from.x, (float) from.y, (float) from.z)
-                .setColor(5, 5, 5, 255).setNormal(pose, (float) normal.x, (float) normal.y, (float) normal.z);
-        consumer.addVertex(pose.pose(), (float) to.x, (float) to.y, (float) to.z)
-                .setColor(5, 5, 5, 255).setNormal(pose, (float) normal.x, (float) normal.y, (float) normal.z);
+        consumer.vertex(pose.pose(), (float) from.x, (float) from.y, (float) from.z)
+                .color(5, 5, 5, 255).normal(pose.normal(), (float) normal.x, (float) normal.y, (float) normal.z);
+        consumer.vertex(pose.pose(), (float) to.x, (float) to.y, (float) to.z)
+                .color(5, 5, 5, 255).normal(pose.normal(), (float) normal.x, (float) normal.y, (float) normal.z);
     }
 
 }

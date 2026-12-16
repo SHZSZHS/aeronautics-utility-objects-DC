@@ -14,7 +14,6 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -251,8 +250,8 @@ class DampingOutputKinetics extends GeneratingKineticBlockEntity
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(CompoundTag tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         if (clientPacket) {
             tag.putFloat(TAG_GENERATED_SPEED, this.generatedSpeed);
             tag.putFloat(TAG_PUBLISHED_STRESS_CAPACITY, this.publishedStressCapacity);
@@ -260,8 +259,8 @@ class DampingOutputKinetics extends GeneratingKineticBlockEntity
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(CompoundTag tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         this.generatedSpeed = clientPacket && tag.contains(TAG_GENERATED_SPEED) ? tag.getFloat(TAG_GENERATED_SPEED) : 0.0F;
         this.publishedStressCapacity = clientPacket && tag.contains(TAG_PUBLISHED_STRESS_CAPACITY)
                 ? tag.getFloat(TAG_PUBLISHED_STRESS_CAPACITY) : 0.0F;

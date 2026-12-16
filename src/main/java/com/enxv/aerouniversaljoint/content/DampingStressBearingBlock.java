@@ -8,7 +8,7 @@ import dev.simulated_team.simulated.content.blocks.swivel_bearing.SwivelBearingB
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -37,37 +37,41 @@ public class DampingStressBearingBlock extends SwivelBearingBlock {
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-                                              Player player, InteractionHand hand, BlockHitResult hitResult) {
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+        ItemStack stack = player.getItemInHand(hand);
         if (!player.mayBuild()) {
-            return ItemInteractionResult.FAIL;
+            return InteractionResult.FAIL;
         }
 
         if (player.isShiftKeyDown()) {
             if (level.isClientSide) {
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }
 
-            this.withBlockEntityDo(level, pos, base -> {
-                if (!(base instanceof DampingStressBearingBlockEntity be)) {
-                    return;
-                }
-
-                player.openMenu(be, pos);
-            });
-            return ItemInteractionResult.SUCCESS;
+            if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer
+                    && level.getBlockEntity(pos) instanceof DampingStressBearingBlockEntity be) {
+                // Forge always routes IForgeMenuType through the buffer constructor on the client, and
+                // Player#openMenu ships no extra data -> the client would get a null buffer and throw.
+                net.minecraftforge.network.NetworkHooks.openScreen(serverPlayer,
+                        new net.minecraft.world.SimpleMenuProvider(
+                                (containerId, inventory, ignored) -> new DampingStressBearingMenu(
+                                        containerId, inventory, be),
+                                be.getDisplayName()),
+                        buffer -> buffer.writeBlockPos(pos));
+            }
+            return InteractionResult.SUCCESS;
         }
 
         if (!stack.isEmpty()) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         }
 
         if (level.isClientSide) {
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         this.withBlockEntityDo(level, pos, be -> be.assembleNextTick = true);
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override

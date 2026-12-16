@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "c": {
+      "tag": "forge:plates/copper"
+    },
+    "p": {
+      "item": "simulated:swivel_bearing"
+    }
+  },
+  "pattern": [
+    " c ",
+    "cpc",
+    " c "
+  ],
+  "result": {
+    "count": 1,
+    "item": "aeronautics_utility_objects:damping_stress_bearing"
+  }
+}

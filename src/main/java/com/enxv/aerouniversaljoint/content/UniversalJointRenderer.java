@@ -99,7 +99,6 @@ public class UniversalJointRenderer extends KineticBlockEntityRenderer<Universal
                 light);
         head.renderInto(ms, cutoutBuffer);
     }
-
     private void renderConnectingRod(UniversalJointBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light) {
         if (!be.hasLink() || be.getLevel() == null) {
             return;

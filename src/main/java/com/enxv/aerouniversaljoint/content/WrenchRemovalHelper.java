@@ -12,9 +12,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.bus.api.Event;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.level.BlockEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.level.BlockEvent;
 
 final class WrenchRemovalHelper {
     private WrenchRemovalHelper() {
@@ -29,8 +28,8 @@ final class WrenchRemovalHelper {
         }
 
         BlockEvent.BreakEvent event = new BlockEvent.BreakEvent(level, pos, level.getBlockState(pos), player);
-        Event posted = NeoForge.EVENT_BUS.post(event);
-        if (posted instanceof BlockEvent.BreakEvent breakEvent && breakEvent.isCanceled()) {
+        boolean canceled = MinecraftForge.EVENT_BUS.post(event);
+        if (canceled || event.isCanceled()) {
             return InteractionResult.SUCCESS;
         }
 

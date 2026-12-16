@@ -1,5 +1,6 @@
 package com.enxv.aerouniversaljoint.client;
 
+import com.enxv.aerouniversaljoint.network.AeroUniversalJointNetwork;
 import com.enxv.aerouniversaljoint.content.UniversalJointBlockEntity;
 import com.enxv.aerouniversaljoint.content.UniversalJointMenu;
 import com.enxv.aerouniversaljoint.network.SetJointSpeedRatioPayload;
@@ -13,7 +14,6 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 public class UniversalJointScreen extends AbstractContainerScreen<UniversalJointMenu> {
     private static final int WINDOW_WIDTH = 196;
@@ -57,7 +57,7 @@ public class UniversalJointScreen extends AbstractContainerScreen<UniversalJoint
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        this.renderBackground(guiGraphics);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.renderTooltip(guiGraphics, mouseX, mouseY);
     }
@@ -104,14 +104,14 @@ public class UniversalJointScreen extends AbstractContainerScreen<UniversalJoint
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
         if (this.isHoveringSlider(mouseX, mouseY)) {
             float step = 1.0F;
             float direction = scrollY > 0 ? 1 : -1;
             this.applySliderValue(this.sliderValue + direction * step);
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.mouseScrolled(mouseX, mouseY, scrollY);
     }
 
     private void renderSliderRow(GuiGraphics guiGraphics, int x, int y) {
@@ -165,7 +165,7 @@ public class UniversalJointScreen extends AbstractContainerScreen<UniversalJoint
         }
 
         this.sliderValue = clamped;
-        PacketDistributor.sendToServer(new SetJointSpeedRatioPayload(this.menu.getBlockPos(), clamped));
+        AeroUniversalJointNetwork.sendToServer(new SetJointSpeedRatioPayload(this.menu.getBlockPos(), clamped));
     }
 
     private boolean isHoveringSlider(double mouseX, double mouseY) {

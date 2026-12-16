@@ -44,7 +44,7 @@ public final class HydraulicRodInteraction {
                            Function<SubLevel, Pose3dc> poses) {
         Level level = player.level();
         direction = direction.normalize();
-        double limit = player.blockInteractionRange();
+        double limit = player.getAttributeValue(net.minecraftforge.common.ForgeMod.BLOCK_REACH.get());
         BlockHitResult block = level.clip(new ClipContext(origin, origin.add(direction.scale(limit)),
                 ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
         if (block.getType() != HitResult.Type.MISS) {

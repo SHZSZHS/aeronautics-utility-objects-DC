@@ -32,7 +32,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -330,7 +329,7 @@ public class DampingStressBearingBlockEntity extends SwivelBearingBlockEntity im
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+    protected void write(CompoundTag tag, boolean clientPacket) {
         tag.putInt(TAG_RESISTANCE, this.getClampedResistanceValue());
         if (clientPacket) {
             tag.putBoolean(TAG_STRESS_OUTPUT_SUPPRESSED, this.stressOutputSuppressed);
@@ -338,11 +337,11 @@ public class DampingStressBearingBlockEntity extends SwivelBearingBlockEntity im
                 tag.putString(TAG_STRESS_OUTPUT_SUPPRESSED_BY, this.suppressedByBlockId);
             }
         }
-        super.write(tag, registries, clientPacket);
+        super.write(tag, clientPacket);
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+    protected void read(CompoundTag tag, boolean clientPacket) {
         if (tag.contains(TAG_RESISTANCE)) {
             this.resistanceValue = clampResistanceValue(tag.getInt(TAG_RESISTANCE));
         } else if (tag.contains(LEGACY_TAG_DAMPING)) {
@@ -358,7 +357,7 @@ public class DampingStressBearingBlockEntity extends SwivelBearingBlockEntity im
             this.stressOutputSuppressed = false;
             this.suppressedByBlockId = null;
         }
-        super.read(tag, registries, clientPacket);
+        super.read(tag, clientPacket);
         this.resetPlateTrackingState();
         this.resetMeasuredOutput();
         this.requestRuntimeRefresh();
@@ -741,7 +740,7 @@ public class DampingStressBearingBlockEntity extends SwivelBearingBlockEntity im
             return;
         }
 
-        if (this.level.getBlockState(platePos).is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK)) {
+        if (this.level.getBlockState(platePos).is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK.get())) {
             if (this.transientPlateRelinkTicks > 0 || this.isRuntimeResyncActive()) {
                 this.associatePlateWithParent();
             }

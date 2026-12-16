@@ -44,7 +44,6 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
@@ -53,7 +52,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.Inventory;
@@ -267,7 +266,7 @@ public class HydraulicConnectionHeadBlockEntity extends SmartBlockEntity impleme
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+    protected void write(CompoundTag tag, boolean clientPacket) {
         if (this.linkedPos != null) {
             tag.put(TAG_LINKED_POS, NbtUtils.writeBlockPos(this.linkedPos));
         }
@@ -317,11 +316,11 @@ public class HydraulicConnectionHeadBlockEntity extends SmartBlockEntity impleme
                 tag.putUUID(TAG_HINGE_PARENT_SUB_LEVEL, this.hingeParentSubLevelId);
             }
         }
-        super.write(tag, registries, clientPacket);
+        super.write(tag, clientPacket);
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+    protected void read(CompoundTag tag, boolean clientPacket) {
         BlockPos oldLinkedPos = this.linkedPos;
         UUID oldLinkedSubLevelId = this.linkedSubLevelId;
         UUID oldHingeSubLevelId = this.hingeSubLevelId;
@@ -331,8 +330,8 @@ public class HydraulicConnectionHeadBlockEntity extends SmartBlockEntity impleme
         boolean oldHasRenderOwnerPreference = this.hasRenderOwnerPreference;
         boolean oldRenderOwner = this.renderOwner;
         boolean oldGiantHydraulicLink = this.giantHydraulicLink;
-        this.linkedPos = tag.contains(TAG_LINKED_POS, Tag.TAG_INT_ARRAY)
-                ? NbtUtils.readBlockPos(tag, TAG_LINKED_POS).orElse(null)
+        this.linkedPos = tag.contains(TAG_LINKED_POS, Tag.TAG_COMPOUND)
+                ? NbtUtils.readBlockPos(tag.getCompound(TAG_LINKED_POS))
                 : null;
         this.linkedSubLevelId = tag.hasUUID(TAG_LINKED_SUB_LEVEL) ? tag.getUUID(TAG_LINKED_SUB_LEVEL) : null;
         this.hasRenderOwnerPreference = this.linkedPos != null && tag.contains(TAG_RENDER_OWNER, Tag.TAG_BYTE);
@@ -395,14 +394,14 @@ public class HydraulicConnectionHeadBlockEntity extends SmartBlockEntity impleme
                 ? tag.getBoolean(TAG_LINK_STRAINED)
                 : this.linkStrainEffect > 0.0F;
         this.hingeSubLevelId = tag.hasUUID(TAG_HINGE_SUB_LEVEL) ? tag.getUUID(TAG_HINGE_SUB_LEVEL) : null;
-        this.hingeLinkPos = tag.contains(TAG_HINGE_LINK_POS, Tag.TAG_INT_ARRAY)
-                ? NbtUtils.readBlockPos(tag, TAG_HINGE_LINK_POS).orElse(null)
+        this.hingeLinkPos = tag.contains(TAG_HINGE_LINK_POS, Tag.TAG_COMPOUND)
+                ? NbtUtils.readBlockPos(tag.getCompound(TAG_HINGE_LINK_POS))
                 : null;
         this.hingeParentSubLevelId = tag.hasUUID(TAG_HINGE_PARENT_SUB_LEVEL)
                 ? tag.getUUID(TAG_HINGE_PARENT_SUB_LEVEL)
                 : null;
-        this.hingeOwnerPos = tag.contains(TAG_HINGE_OWNER_POS, Tag.TAG_INT_ARRAY)
-                ? NbtUtils.readBlockPos(tag, TAG_HINGE_OWNER_POS).orElse(null)
+        this.hingeOwnerPos = tag.contains(TAG_HINGE_OWNER_POS, Tag.TAG_COMPOUND)
+                ? NbtUtils.readBlockPos(tag.getCompound(TAG_HINGE_OWNER_POS))
                 : null;
         this.hingeMinAngle = clampHingeAngle(tag.contains(TAG_HINGE_MIN_ANGLE, Tag.TAG_INT)
                 ? tag.getInt(TAG_HINGE_MIN_ANGLE) : DEFAULT_HINGE_MIN_ANGLE);
@@ -414,7 +413,7 @@ public class HydraulicConnectionHeadBlockEntity extends SmartBlockEntity impleme
         this.linkStrainEffectDelay = this.linkWasStrained || this.linkStrainEffect >= 0.0F
                 ? 0
                 : LINK_STRAIN_RECOVERY_TICKS;
-        super.read(tag, registries, clientPacket);
+        super.read(tag, clientPacket);
 
         if (!Objects.equals(oldLinkedPos, this.linkedPos)
                 || !Objects.equals(oldLinkedSubLevelId, this.linkedSubLevelId)
@@ -430,13 +429,13 @@ public class HydraulicConnectionHeadBlockEntity extends SmartBlockEntity impleme
         }
     }
 
-    public ItemInteractionResult handleHeldHydraulicRodItem(Player player, InteractionHand hand) {
+    public InteractionResult handleHeldHydraulicRodItem(Player player, InteractionHand hand) {
         if (this.level == null) {
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         if (this.level.isClientSide) {
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         Optional<JointBindingData.Selection> selection = PendingHydraulicSelections.read(player);
@@ -444,7 +443,7 @@ public class HydraulicConnectionHeadBlockEntity extends SmartBlockEntity impleme
             PendingHydraulicSelections.clear(player);
             syncSelectionToClient(player, null);
             player.displayClientMessage(Component.translatable("message.aeronautics_utility_objects.selection_cleared"), true);
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         if (selection.isEmpty()) {
@@ -459,7 +458,7 @@ public class HydraulicConnectionHeadBlockEntity extends SmartBlockEntity impleme
             PendingHydraulicSelections.write(player, newSelection);
             syncSelectionToClient(player, newSelection);
             player.displayClientMessage(Component.translatable("message.aeronautics_utility_objects.endpoint_selected"), true);
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         JointBindingData.Selection storedSelection = selection.get();
@@ -478,7 +477,7 @@ public class HydraulicConnectionHeadBlockEntity extends SmartBlockEntity impleme
         if (result.clearsSelection()) {
             PendingHydraulicSelections.clear(player);
             syncSelectionToClient(player, null);
-            if (result.consumesRod() && !player.hasInfiniteMaterials()) {
+            if (result.consumesRod() && !player.isCreative()) {
                 ItemStack heldStack = player.getItemInHand(hand);
                 heldStack.shrink(1);
                 player.setItemInHand(hand, heldStack.isEmpty() ? ItemStack.EMPTY : heldStack);
@@ -487,7 +486,7 @@ public class HydraulicConnectionHeadBlockEntity extends SmartBlockEntity impleme
             player.containerMenu.broadcastChanges();
         }
         player.displayClientMessage(result.message(), true);
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     public LinkResult linkToSelection(JointBindingData.Selection selection) {
@@ -1155,7 +1154,7 @@ public class HydraulicConnectionHeadBlockEntity extends SmartBlockEntity impleme
             otherAnchor = other.getSettingsWorldAnchor();
         }
         Vec3 eye = player.getEyePosition();
-        double interactionRange = player.blockInteractionRange();
+        double interactionRange = player.getAttributeValue(net.minecraftforge.common.ForgeMod.BLOCK_REACH.get());
         return distanceToSegmentSqr(eye, ownAnchor, otherAnchor)
                 <= interactionRange * interactionRange;
     }

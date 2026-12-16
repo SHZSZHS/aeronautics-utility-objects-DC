@@ -1,27 +1,17 @@
 package com.enxv.aerouniversaljoint.network;
 
-import com.enxv.aerouniversaljoint.AeroUniversalJointMod;
 import com.enxv.aerouniversaljoint.content.HydraulicConnectionHeadBlockEntity;
 import com.enxv.aerouniversaljoint.content.HydraulicConnectionHeadMenu;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record SetHydraulicSettingsPayload(BlockPos pos, int stretchResistance, boolean freeMode,
                                            int expectedLengthTenths, int returnForce,
                                            int redstoneMinLengthTenths,
-                                           int redstoneMaxLengthTenths) implements CustomPacketPayload {
-    public static final Type<SetHydraulicSettingsPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AeroUniversalJointMod.MOD_ID, "set_hydraulic_settings"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, SetHydraulicSettingsPayload> STREAM_CODEC = StreamCodec.of(
-            SetHydraulicSettingsPayload::encode,
-            SetHydraulicSettingsPayload::decode);
+                                           int redstoneMaxLengthTenths) {
 
-    private static void encode(RegistryFriendlyByteBuf buffer, SetHydraulicSettingsPayload payload) {
+    public static void encode(SetHydraulicSettingsPayload payload, FriendlyByteBuf buffer) {
         buffer.writeBlockPos(payload.pos());
         buffer.writeVarInt(payload.stretchResistance());
         buffer.writeBoolean(payload.freeMode());
@@ -31,7 +21,7 @@ public record SetHydraulicSettingsPayload(BlockPos pos, int stretchResistance, b
         buffer.writeVarInt(payload.redstoneMaxLengthTenths());
     }
 
-    private static SetHydraulicSettingsPayload decode(RegistryFriendlyByteBuf buffer) {
+    public static SetHydraulicSettingsPayload decode(FriendlyByteBuf buffer) {
         return new SetHydraulicSettingsPayload(
                 buffer.readBlockPos(),
                 buffer.readVarInt(),
@@ -42,14 +32,10 @@ public record SetHydraulicSettingsPayload(BlockPos pos, int stretchResistance, b
                 buffer.readVarInt());
     }
 
-    @Override
-    public Type<SetHydraulicSettingsPayload> type() {
-        return TYPE;
-    }
-
-    public static void handleServer(SetHydraulicSettingsPayload payload, IPayloadContext context) {
+    public static void handleServer(SetHydraulicSettingsPayload payload, java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctxSupplier) {
+        final net.minecraftforge.network.NetworkEvent.Context context = ctxSupplier.get();
         context.enqueueWork(() -> {
-            Player player = context.player();
+            Player player = context.getSender();
             if (!(player.containerMenu instanceof HydraulicConnectionHeadMenu menu)
                     || !menu.isRodSettingsMode() || !menu.getBlockPos().equals(payload.pos())) {
                 return;
@@ -74,5 +60,6 @@ public record SetHydraulicSettingsPayload(BlockPos pos, int stretchResistance, b
                 head.setRedstoneLengthRangeAndMirror(payload.redstoneMinLengthTenths(), payload.redstoneMaxLengthTenths());
             }
         });
+        context.setPacketHandled(true);
     }
 }
