@@ -18,8 +18,6 @@ Requirements:
 - [Simulated-Project-DC](https://github.com/SHZSZHS/Simulated-Project-DC) 1.3.3
 - Java 17
 
-The download links below are for the upstream 1.21.1 release, not this port.
-
 ## Upstream README
 
 # Create Aeronautics: Transmission & Linkage
