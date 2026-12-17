@@ -18,4 +18,4 @@ plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
 }
 
-rootProject.name = 'create-propulsion-simulated-forge-1.20.1'
+rootProject.name = 'create-aeronautics-transmission-linkage-forge-1.20.1'

@@ -3,10 +3,10 @@ plugins {
     id 'net.neoforged.moddev.legacyforge' version '2.0.107'
 }
 
-group = project.findProperty('group') ?: 'dev.propulsionteam.propulsionsimulated'
-version = project.findProperty('mod_version') ?: '0.0.1-1201-forge'
+group = project.findProperty('group') ?: 'com.enxv.aerouniversaljoint'
+version = project.findProperty('mod_version') ?: '0.2.9-1201-forge'
 
-base { archivesName = 'create-propulsion-simulated-forge-1.20.1' }
+base { archivesName = 'create-aeronautics-transmission-linkage-forge-1.20.1' }
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(17)
@@ -16,8 +16,6 @@ java {
 sourceSets.main.resources.srcDir 'src/generated/resources'
 
 repositories {
-    // Artifacts that only exist on maven.neoforged.net (unreachable from this network),
-    // vendored into the repository so the build works offline.
     maven {
         name = 'LocalOfflineMaven'
         url = uri(rootProject.file('libs/offline-maven'))
@@ -25,7 +23,6 @@ repositories {
 
     mavenCentral()
 
-    // maven.neoforged.net is unreachable on this network; BMCLAPI mirrors the metadata artifacts.
     maven {
         name = 'NeoForgedMirror'
         url = uri('https://bmclapi2.bangbang93.com/maven/')
@@ -57,7 +54,6 @@ repositories {
         dirs rootProject.file('libs')
     }
 
-    // Same local jars, published as a maven layout so ModDevGradle remaps them to named mappings.
     maven {
         name = 'LocalLibsMaven'
         url = uri(rootProject.file('libs/maven'))
@@ -70,24 +66,11 @@ repositories {
             includeGroupByRegex('dev\\.ryanhcode.*')
         }
     }
-
-    maven {
-        name = 'SquidDev'
-        url = uri('https://maven.squiddev.cc')
-        content {
-            includeGroup('cc.tweaked')
-        }
-    }
 }
 
-// The user-level init script (~/.gradle/init.d/neoforged-mirror.gradle) rewrites every
-// maven.neoforged.net repository to BMCLAPI - including the one ModDevGradle registers itself.
-// BMCLAPI is unreliable here (it answers with redirects to hosts whose TLS chain cannot be
-// verified, or with 403/504), and its repository has no content filter, so it would also try to
-// answer for Forge / Maven Central coordinates. Instead, every NeoForged-backed repository is
-// pointed at the vendored maven layout in libs/offline-maven (mcp_config, neoform-runtime,
-// minecraft-dependencies, DevLaunch); a content-filtered BMCLAPI repository stays as a last
-// resort for anything else published under net.neoforged.*
+// The user-level init script rewrites every maven.neoforged.net repository to BMCLAPI, which is
+// unreliable here and has no content filter. Point those repositories at the vendored maven
+// layout instead, and keep one content-filtered BMCLAPI repository as a last resort.
 allprojects {
     repositories.configureEach { repo ->
         if (repo instanceof MavenArtifactRepository && repo.name != 'NeoForgedMirrorFallback') {
@@ -110,8 +93,8 @@ allprojects {
 legacyForge {
     version = "${minecraft_version}-${forge_version}"
     mixin {
-        add sourceSets.main, 'createpropulsion.refmap.json'
-        config 'createpropulsion.mixins.json'
+        add sourceSets.main, 'aeronautics_utility_objects.refmap.json'
+        config 'aeronautics_utility_objects.mixins.json'
     }
     runs {
         client {
@@ -124,7 +107,7 @@ legacyForge {
         }
     }
     mods {
-        createpropulsion { sourceSet sourceSets.main }
+        aeronautics_utility_objects { sourceSet sourceSets.main }
     }
 }
 
@@ -148,19 +131,11 @@ dependencies {
     modCompileOnly("dev.simulated.deps:flywheel:${minecraft_version}-${flywheel_version}") { transitive = false }
     modRuntimeOnly("dev.simulated.deps:flywheel:${minecraft_version}-${flywheel_version}") { transitive = false }
 
-    // Veil 1.0.0.296 cannot apply client.pipeline.PoseStackMixin in a named dev environment;
-    // libs/maven hosts a repackaged slim jar with that entry removed so the dev client boots.
     modImplementation("dev.simulated.deps:veil:${minecraft_version}-${veil_version}-slim-no-posestack") { transitive = false }
 
-    // The ported Simulated / Aeronautics / Offroad stack (1.20.1 Forge) this addon builds on.
+    // The ported Simulated / Aeronautics stack (1.20.1 Forge) this addon builds on.
     modImplementation("dev.simulated.deps:simulated:${simulated_port_version}") { transitive = false }
     modImplementation("dev.simulated.deps:aeronautics:${simulated_port_version}") { transitive = false }
-    modImplementation("dev.simulated.deps:offroad:${simulated_port_version}") { transitive = false }
-
-    // Optional integrations (compile-only: the mod probes for them at runtime).
-    compileOnly("cc.tweaked:cc-tweaked-${minecraft_version}-forge:${cc_version}")
-    compileOnly files("${rootProject.file('libs')}/kubejs-forge-2001.6.5-build.16.jar")
-    compileOnly files("${rootProject.file('libs')}/rhino-forge-2001.2.3-build.10.jar")
 
     compileOnly(files(mixinExtrasJar))
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
@@ -168,15 +143,18 @@ dependencies {
 }
 
 processResources {
-    // src/generated/resources overlaps src/main/resources (loot tables, tags, models).
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     def props = [
-            minecraft_version      : minecraft_version,
-            minecraft_version_range: minecraft_version_range,
+            minecraft_version         : minecraft_version,
+            minecraft_version_range   : minecraft_version_range,
             forge_loader_version_range: forge_loader_version_range,
-            mod_version            : project.version,
-            mod_id                 : project.findProperty('mod_id') ?: 'createpropulsion',
-            sable_mod_version_range: project.findProperty('sable_mod_version_range') ?: '[2.0.5,3.0.0)'
+            mod_version               : project.version,
+            mod_id                    : project.findProperty('mod_id') ?: 'aeronautics_utility_objects',
+            mod_license               : project.findProperty('mod_license') ?: 'CC-BY-NC-4.0',
+            mod_name                  : project.findProperty('mod_name') ?: 'Create Aeronautics: Transmission & Linkage',
+            mod_authors               : project.findProperty('mod_authors') ?: 'enxv233',
+            mod_description           : project.findProperty('mod_description') ?: '',
+            sable_mod_version_range   : project.findProperty('sable_mod_version_range') ?: '[2.0.5,3.0.0)'
     ]
     inputs.properties(props)
     filesMatching('META-INF/mods.toml') { expand props }
@@ -188,13 +166,13 @@ tasks.withType(Jar).configureEach { duplicatesStrategy = DuplicatesStrategy.EXCL
 jar {
     manifest {
         attributes([
-                'MixinConfigs'          : 'createpropulsion.mixins.json',
-                'Specification-Title'   : 'createpropulsion',
-                'Specification-Vendor'  : 'Propulsion Team',
+                'MixinConfigs'          : 'aeronautics_utility_objects.mixins.json',
+                'Specification-Title'   : 'aeronautics_utility_objects',
+                'Specification-Vendor'  : 'enxv233',
                 'Specification-Version' : '1',
                 'Implementation-Title'  : project.name,
                 'Implementation-Version': project.version,
-                'Implementation-Vendor' : 'Propulsion Team'
+                'Implementation-Vendor' : 'enxv233'
         ])
     }
 }
@@ -204,7 +182,7 @@ tasks.withType(JavaCompile).configureEach {
         def apMappings = project.file('build/moddev/artifacts/namedToIntermediate.tsrg')
         def extra = project.file('tools/mixin-extra-mappings.tsrg')
         if (apMappings.exists() && extra.exists()) {
-            def marker = '// createpropulsion:mod-mixin-mappings'
+            def marker = '// aeronautics_utility_objects:mod-mixin-mappings'
             def text = apMappings.getText('UTF-8')
             if (!text.contains(marker)) {
                 apMappings.append("\n" + marker + "\n" + extra.getText('UTF-8'), 'UTF-8')
